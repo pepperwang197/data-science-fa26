@@ -187,20 +187,20 @@ theme_common <- function() {
 ```
 
 ``` r
-# WRITE YOUR CODE HERE
 df_antibiotics |>
   pivot_longer(
     cols = c(penicillin, streptomycin, neomycin),
     names_to = "antibiotic",
     values_to = "mic"
   ) |>
-  ggplot(aes(x = mic, y = 0, shape = gram, color = antibiotic)) +
-  scale_shape_discrete(solid = FALSE) +
-  geom_point(size = 5) +
-  facet_wrap(bacteria ~ .) +
-  scale_x_log10() +
-  theme(axis.text.y = element_blank()) +
-  theme(axis.title.y = element_blank())
+  mutate(bacteria = fct_reorder(bacteria, mic)) |>
+  ggplot(aes(antibiotic, bacteria, fill = mic)) +
+  geom_tile() +
+  scale_fill_viridis_c(transform = "log10") +
+  facet_grid(gram ~ ., scales = "free_y") +
+  labs(
+    title = "MIC values for bacteria for neomycin, penicillin, and streptomycin"
+  )
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.1-1.png)<!-- -->
@@ -216,13 +216,13 @@ Note that your visual must be *qualitatively different* from *all* of
 your other visuals.
 
 ``` r
-# WRITE YOUR CODE HERE
 df_antibiotics |>
   pivot_longer(
     cols = c(penicillin, streptomycin, neomycin),
     names_to = "antibiotic",
     values_to = "mic"
   ) |>
+  mutate(bacteria = fct_reorder(bacteria, mic)) |>
   ggplot(aes(
     x = mic,
     y = bacteria,
@@ -231,10 +231,37 @@ df_antibiotics |>
   geom_point(size = 3) +
   scale_x_log10() +
   geom_vline(xintercept = 0.1) +
-  facet_grid(gram ~ ., scales = "free_y")
+  facet_grid(gram ~ ., scales = "free_y") +
+  labs(
+    title = "MIC values for bacteria for neomycin, penicillin, and streptomycin"
+  )
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.2-1.png)<!-- -->
+
+``` r
+df_antibiotics |>
+  pivot_longer(
+    cols = c(penicillin, streptomycin, neomycin),
+    names_to = "antibiotic",
+    values_to = "mic"
+  ) |>
+  mutate(bacteria = fct_reorder(bacteria, mic)) |>
+  ggplot(aes(mic, bacteria, fill = antibiotic)) +
+  geom_col(position = "dodge") +
+  scale_x_log10() +
+  geom_vline(xintercept = 0.1) +
+  facet_grid(gram ~ ., scales = "free_y") +
+  labs(
+    title = "MIC values for bacteria for neomycin, penicillin, and streptomycin"
+  )
+```
+
+![](c05-antibiotics-assignment_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
+
+(comment: I made this bar graph while doing revisions and it’s not
+different enough from my existing Visual 2 (the scatterplot) to be its
+own visual, but it’s useful enough that I want to keep it)
 
 #### Visual 3 (Some variables)
 
@@ -252,19 +279,19 @@ df_antibiotics |>
     names_to = "antibiotic",
     values_to = "mic"
   ) |>
+  mutate(effective = mic <= 0.1) |>
   ggplot(aes(
-    x = mic,
-    y = fct_reorder(bacteria, mic),
-    color = gram
+    antibiotic,
+    fill = effective
   )) +
-  geom_point(size = 5) +
-  scale_x_log10() +
-  theme_common() +
-  geom_vline(xintercept = 0.1) +
-  facet_grid(. ~ antibiotic)
+  geom_bar(position = "dodge") +
+  facet_grid(. ~ gram) +
+  labs(
+    title = "Number of bacteria each antibiotic is effective or ineffective against"
+  )
 ```
 
-![](c05-antibiotics-assignment_files/figure-gfm/q1.3-1.png)<!-- -->
+![](c05-antibiotics-assignment_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
 
 #### Visual 4 (Some variables)
 
@@ -282,20 +309,30 @@ df_antibiotics |>
     into = c("genus", "species"),
     sep = " "
   ) |>
+  mutate(
+    genus = if_else(
+      !(genus %in% c(
+        "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
+      )),
+      "other",
+      genus
+    )
+  ) |>
   ggplot(aes(
     x = streptomycin,
     y = neomycin
   )) +
-  geom_point(size = 5) +
+  geom_point(
+    mapping = aes(color = genus),
+    size = 5
+  ) +
   theme_common() +
   scale_x_log10() +
   scale_y_log10() +
-  geom_point(
-    data = . %>% filter(genus %in% c(
-      "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
-    )),
-    mapping = aes(color = genus),
-    size = 5
+  geom_hline(yintercept = 0.1) +
+  geom_vline(xintercept = 0.1) +
+  labs(
+    title = "MIC values for neomycin vs streptomycin"
   )
 ```
 
@@ -310,20 +347,30 @@ df_antibiotics |>
     into = c("genus", "species"),
     sep = " "
   ) |>
+  mutate(
+    genus = if_else(
+      !(genus %in% c(
+        "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
+      )),
+      "other",
+      genus
+    )
+  ) |>
   ggplot(aes(
     x = streptomycin,
     y = penicillin
   )) +
-  geom_point(size = 5) +
+  geom_point(
+    mapping = aes(color = genus),
+    size = 5
+  ) +
   theme_common() +
   scale_x_log10() +
   scale_y_log10() +
-  geom_point(
-    data = . %>% filter(genus %in% c(
-      "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
-    )),
-    mapping = aes(color = genus),
-    size = 5
+  geom_hline(yintercept = 0.1) +
+  geom_vline(xintercept = 0.1) +
+  labs(
+    title = "MIC values for penicillin vs streptomycin"
   )
 ```
 
@@ -338,20 +385,30 @@ df_antibiotics |>
     into = c("genus", "species"),
     sep = " "
   ) |>
+  mutate(
+    genus = if_else(
+      !(genus %in% c(
+        "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
+      )),
+      "other",
+      genus
+    )
+  ) |>
   ggplot(aes(
     x = neomycin,
     y = penicillin
   )) +
-  geom_point(size = 5) +
+  geom_point(
+    mapping = aes(color = genus),
+    size = 5
+  ) +
   theme_common() +
   scale_x_log10() +
   scale_y_log10() +
-  geom_point(
-    data = . %>% filter(genus %in% c(
-      "Streptococcus", "Salmonella", "Staphylococcus", "Diplococcus"
-    )),
-    mapping = aes(color = genus),
-    size = 5
+  geom_hline(yintercept = 0.1) +
+  geom_vline(xintercept = 0.1) +
+  labs(
+    title = "MIC values for neomycin vs pencillin"
   )
 ```
 
@@ -376,12 +433,15 @@ df_antibiotics |>
     names_to = "antibiotic",
     values_to = "mic"
   ) |>
-  ggplot(aes(x = mic, color = antibiotic)) +
+  ggplot(aes(x = mic, color = antibiotic, linetype = gram)) +
   geom_density() +
   theme_common() +
   scale_x_log10() +
   geom_vline(xintercept = 0.1) +
-  facet_grid(. ~ gram)
+  # facet_grid(gram ~ .) +
+  labs(
+    title = "Density of different MIC values across gram negative and positive bacteria"
+  )
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.5-1.png)<!-- -->
@@ -406,15 +466,16 @@ opportunity to think about why this is.**
 > bacteria of different genera and Gram stain?
 
 *Observations* - What is your response to the question above? - Neomycin
-and streptomycin seem to be very similar in their effectiveness against
-different bacteria. For gram negative bacteria, they tend to have MIC
-values in the middle of the range. For gram positive bacteria, their MIC
-values are either very low or very high. - Penicillin is very
+and streptomycin seem to be similar to each other in their effectiveness
+against different bacteria, in contrast from penicillin. However,
+streptomycin seems to be generally less effective than neomycin - there
+are many bacteria for which neomycin’s MIC value is lower than 0.1,
+while streptomycin’s MIC is not lower than 0.1. - Penicillin is very
 ineffective for gram negative bacteria (all MIC values are greater than
 0.1) and very effective for gram positive bacteria (almost all MIC
 values are below 0.1). - Which of your visuals above (1 through 5) is
-**most effective** at helping to answer this question? - Visual 3 -
-Why? - From visual 3, it was visible which bacteria a specific
+**most effective** at helping to answer this question? - Visual 2 -
+Why? - From visual 2, it was visible which bacteria a specific
 antibiotic was effective or ineffective against, and whether those
 bacteria are gram positive or negative.
 
@@ -427,12 +488,15 @@ and in 1984 *Streptococcus fecalis* was renamed *Enterococcus fecalis*
 > Why was *Diplococcus pneumoniae* was renamed *Streptococcus
 > pneumoniae*?
 
-*Observations* - What is your response to the question above? - It is
-very similar to other Streptococcus bacteria. - Which of your visuals
-above (1 through 5) is **most effective** at helping to answer this
-question? Visual 4 - Why? - Visual 4 shows that Diplococcus pneumoniae’s
-response to antibiotics closely matches the responses of other
-Streptococcus bacteria, signifying that it is similar to them.
+*Observations* - What is your response to the question above? - It has a
+similar antibiotic response to other Streptococcus bacteria. This may
+signify a difference in internal biological structure - since different
+antibiotics work in different ways, two bateria with similar structure
+are likely to have similar responses (and thus close MIC values) to
+certain antibiotics. - Which of your visuals above (1 through 5) is
+**most effective** at helping to answer this question? Visual 4 - Why? -
+Visual 4 shows that Diplococcus pneumoniae’s response to antibiotics
+closely matches the responses of other Streptococcus bacteria.
 
 # References
 
