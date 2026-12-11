@@ -308,31 +308,29 @@ the NYT data `df_covid` already contains the `fips`.
 ``` r
 ## TASK: Create a `fips` column by extracting the county code
 df_q3 <- df_pop |>
-  separate(
-    col = id,
-    into = c("id_prefix", "fips"),
-    sep = -5,
-    remove = FALSE
+  mutate(
+    fips = str_sub(id, -5, -1)
   )
 
 df_q3
 ```
 
-    ## # A tibble: 3,220 × 7
-    ##    id             id_prefix fips  `Geographic Area Name`   `Estimate!!Total`
-    ##    <chr>          <chr>     <chr> <chr>                                <dbl>
-    ##  1 0500000US01001 0500000US 01001 Autauga County, Alabama              55200
-    ##  2 0500000US01003 0500000US 01003 Baldwin County, Alabama             208107
-    ##  3 0500000US01005 0500000US 01005 Barbour County, Alabama              25782
-    ##  4 0500000US01007 0500000US 01007 Bibb County, Alabama                 22527
-    ##  5 0500000US01009 0500000US 01009 Blount County, Alabama               57645
-    ##  6 0500000US01011 0500000US 01011 Bullock County, Alabama              10352
-    ##  7 0500000US01013 0500000US 01013 Butler County, Alabama               20025
-    ##  8 0500000US01015 0500000US 01015 Calhoun County, Alabama             115098
-    ##  9 0500000US01017 0500000US 01017 Chambers County, Alabama             33826
-    ## 10 0500000US01019 0500000US 01019 Cherokee County, Alabama             25853
+    ## # A tibble: 3,220 × 6
+    ##    id      `Geographic Area Name` `Estimate!!Total` Margin of Error!!Tot…¹ X5   
+    ##    <chr>   <chr>                              <dbl> <chr>                  <lgl>
+    ##  1 050000… Autauga County, Alaba…             55200 *****                  NA   
+    ##  2 050000… Baldwin County, Alaba…            208107 *****                  NA   
+    ##  3 050000… Barbour County, Alaba…             25782 *****                  NA   
+    ##  4 050000… Bibb County, Alabama               22527 *****                  NA   
+    ##  5 050000… Blount County, Alabama             57645 *****                  NA   
+    ##  6 050000… Bullock County, Alaba…             10352 *****                  NA   
+    ##  7 050000… Butler County, Alabama             20025 *****                  NA   
+    ##  8 050000… Calhoun County, Alaba…            115098 *****                  NA   
+    ##  9 050000… Chambers County, Alab…             33826 *****                  NA   
+    ## 10 050000… Cherokee County, Alab…             25853 *****                  NA   
     ## # ℹ 3,210 more rows
-    ## # ℹ 2 more variables: `Margin of Error!!Total` <chr>, X5 <lgl>
+    ## # ℹ abbreviated name: ¹​`Margin of Error!!Total`
+    ## # ℹ 1 more variable: fips <chr>
 
 Use the following test to check your answer.
 
@@ -371,14 +369,13 @@ glimpse(df_q4)
 ```
 
     ## Rows: 2,502,832
-    ## Columns: 12
+    ## Columns: 11
     ## $ id                       <chr> "0500000US01001", "0500000US01001", "0500000U…
-    ## $ id_prefix                <chr> "0500000US", "0500000US", "0500000US", "05000…
-    ## $ fips                     <chr> "01001", "01001", "01001", "01001", "01001", …
     ## $ `Geographic Area Name`   <chr> "Autauga County, Alabama", "Autauga County, A…
     ## $ `Estimate!!Total`        <dbl> 55200, 55200, 55200, 55200, 55200, 55200, 552…
     ## $ `Margin of Error!!Total` <chr> "*****", "*****", "*****", "*****", "*****", …
     ## $ X5                       <lgl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+    ## $ fips                     <chr> "01001", "01001", "01001", "01001", "01001", …
     ## $ date                     <date> 2020-03-24, 2020-03-25, 2020-03-26, 2020-03-…
     ## $ county                   <chr> "Autauga", "Autauga", "Autauga", "Autauga", "…
     ## $ state                    <chr> "Alabama", "Alabama", "Alabama", "Alabama", "…
@@ -595,7 +592,7 @@ include in your summaries,* and justify why!
 ``` r
 ## TASK: Compute mean and sd for cases_per100k and deaths_per100k
 df_normalized |>
-  filter(date == "2020-3-24") |>
+  filter(date == "2022-05-13") |>
   select(cases_per100k, deaths_per100k) |>
   summarize(
     mean_cases = mean(cases_per100k, na.rm = TRUE),
@@ -608,13 +605,14 @@ df_normalized |>
     ## # A tibble: 1 × 4
     ##   mean_cases sd_cases mean_deaths sd_deaths
     ##        <dbl>    <dbl>       <dbl>     <dbl>
-    ## 1       10.6     21.8       0.218      1.39
+    ## 1     24774.    6233.        375.      160.
 
 - Which rows did you pick?
-  - All rows from March 24, 2020
+  - All rows from May 5th, 2022
 - Why?
-  - I wanted to compare rows that were all from the same date, so I
-    picked the first one.
+  - I wanted to compare rows that were all from the same date. The data
+    is cumulative, so later dates have more information, so I picked the
+    last day in the dataset.
 
 ### **q7** Find and compare the top 10
 
