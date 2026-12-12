@@ -197,7 +197,7 @@ square $x \in [0, 1]$ and $y \in [0, 1]$.
 
 ``` r
 ## TASK: Choose a sample size and generate samples
-n <- 100 # Choose a sample size
+n <- 1000 # Choose a sample size
 df_q1 <- # Generate the data
   tibble(
     x = runif(n, min = 0, max = 1),
@@ -207,20 +207,20 @@ df_q1 <- # Generate the data
 df_q1
 ```
 
-    ## # A tibble: 100 × 2
-    ##         x      y
-    ##     <dbl>  <dbl>
-    ##  1 0.665  0.824 
-    ##  2 0.956  0.617 
-    ##  3 0.774  0.697 
-    ##  4 0.0242 0.815 
-    ##  5 0.659  0.378 
-    ##  6 0.862  0.0500
-    ##  7 0.765  0.321 
-    ##  8 0.788  0.0388
-    ##  9 0.799  0.865 
-    ## 10 0.659  0.331 
-    ## # ℹ 90 more rows
+    ## # A tibble: 1,000 × 2
+    ##         x     y
+    ##     <dbl> <dbl>
+    ##  1 0.559  0.629
+    ##  2 0.310  0.886
+    ##  3 0.942  0.300
+    ##  4 0.134  0.365
+    ##  5 0.757  0.109
+    ##  6 0.0687 0.601
+    ##  7 0.887  0.989
+    ##  8 0.263  0.692
+    ##  9 0.859  0.955
+    ## 10 0.885  0.147
+    ## # ℹ 990 more rows
 
 Use the following to check that you’ve used the correct variable names.
 (NB. This does not check correctness.)
@@ -329,9 +329,9 @@ Using your data in `df_q1`, estimate $\pi$.
 ``` r
 ## TASK: Estimate pi using your data from q1
 df_q3 <- 
-  df_q1 |>
+  df_q1 %>%
   # TODO: Estimate pi as the column `pi_est`
-    mutate(stat = stat(x, y)) |>
+    mutate(stat = stat(x, y)) %>%
     summarize(pi_est = mean(stat))
 df_q3
 ```
@@ -339,7 +339,7 @@ df_q3
     ## # A tibble: 1 × 1
     ##   pi_est
     ##    <dbl>
-    ## 1   3.04
+    ## 1   3.11
 
 Use the following to check that you’ve used the correct variable names.
 (NB. This does not check correctness.)
@@ -399,8 +399,8 @@ df_q4 <-
           # Estimate pi (pi_est) using the resampled data;
           # this should be *identical* to the
           # code you wrote for q3
-          mutate(stat = stat(x, y)) |>
-          summarize(pi_est = mean(stat)) |>
+          mutate(stat = stat(x, y)) %>%
+          summarize(pi_est = mean(stat)) %>%
           pull(pi_est)
       }
     )
@@ -409,8 +409,7 @@ df_q4 <-
 ## NOTE: Do not edit; use this to visualize your results
 df_q4 %>% 
   ggplot(aes(pi_est)) +
-  geom_histogram() +
-  scale_x_continuous(n.breaks = 10)
+  geom_histogram()
 ```
 
     ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
@@ -421,8 +420,9 @@ df_q4 %>%
 
 - What is a range of plausible values, based on the sampling
   distribution you’ve generated?
-  - The distribution is about the shape of a normal distribution,
-    centered at around 3.2. The extreme outliers are around 2.6 and 3.7.
+  - The distribution is about the shape of a normal distribution
+    centered at around 3.15, and most of the values are between 3 and
+    3.25.
 
 ### **q5** Bootstrap percentile confidence interval
 
@@ -438,7 +438,7 @@ level (`alpha = 0.05`).
 alpha <- 0.05
 
 df_q5 <-
-  df_q4 |>
+  df_q4 %>%
   summarize(
     # TODO: Compute pi_lo and pi_up
     pi_lo = quantile(pi_est, alpha / 2),
@@ -451,7 +451,7 @@ df_q5
     ## # A tibble: 1 × 2
     ##   pi_lo pi_up
     ##   <dbl> <dbl>
-    ## 1  2.72  3.36
+    ## 1  3.01  3.21
 
 ### **q6** CLT confidence interval
 
@@ -467,31 +467,31 @@ in both q5 and q6. If they disagree strongly, that suggests that you’ve
 done something *wrong* in one of the tasks….
 
 ``` r
-df_q4 |>
+df_q4 %>%
   summarize(
-    pi_lo = mean(pi_est) - qnorm(1 - (1 - 0.99) / 2) * sd(pi_est) / sqrt(100),
-    pi_up = mean(pi_est) + qnorm(1 - (1 - 0.99) / 2) * sd(pi_est) / sqrt(100)
+    pi_lo = mean(pi_est) - qnorm(1 - alpha / 2) * sd(pi_est),
+    pi_up = mean(pi_est) + qnorm(1 - alpha / 2) * sd(pi_est)
   )
 ```
 
     ## # A tibble: 1 × 2
     ##   pi_lo pi_up
     ##   <dbl> <dbl>
-    ## 1  3.01  3.09
+    ## 1  3.01  3.21
 
 **Observations**:
 
 - Does your intervals include the true value of $\pi$?
-  - Bootstrap CI: Yes
-  - CLT CI: No
+  - Yes, they both do
 - How closely do your bootstrap CI and CLT CI agree?
-  - The CLT CI is entirely encompassed inside the bootstrap CI.
+  - They agree quite closely.
 - Comment on the width of your CI(s). Would your estimate of $\pi$ be
   good enough for roughly estimating an area (e.g., to buy enough paint
   for an art project)? Would your estimate of $\pi$ be good enough for
   precisely calculating a trajectory (e.g., sending a rocket into
   orbit)?
-  - The bootstrap CI is much wider than the CLI CI.
+  - The confidence interval values are within a few percent of the
+    actual value of $\pi$.
   - It would be good enough as an approximation but not very good in
     terms of precision.
 - What would be a *valid* way to make your CI more narrow?

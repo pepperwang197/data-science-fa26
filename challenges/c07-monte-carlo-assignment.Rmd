@@ -118,7 +118,7 @@ Pick a sample size $n$ and generate $n$ points *uniform randomly* in the square 
 
 ```{r q1-task}
 ## TASK: Choose a sample size and generate samples
-n <- 100 # Choose a sample size
+n <- 1000 # Choose a sample size
 df_q1 <- # Generate the data
   tibble(
     x = runif(n, min = 0, max = 1),
@@ -202,9 +202,9 @@ Using your data in `df_q1`, estimate $\pi$.
 ```{r q3-task}
 ## TASK: Estimate pi using your data from q1
 df_q3 <- 
-  df_q1 |>
+  df_q1 %>%
   # TODO: Estimate pi as the column `pi_est`
-    mutate(stat = stat(x, y)) |>
+    mutate(stat = stat(x, y)) %>%
     summarize(pi_est = mean(stat))
 df_q3
 ```
@@ -250,8 +250,8 @@ df_q4 <-
           # Estimate pi (pi_est) using the resampled data;
           # this should be *identical* to the
           # code you wrote for q3
-          mutate(stat = stat(x, y)) |>
-          summarize(pi_est = mean(stat)) |>
+          mutate(stat = stat(x, y)) %>%
+          summarize(pi_est = mean(stat)) %>%
           pull(pi_est)
       }
     )
@@ -260,14 +260,13 @@ df_q4 <-
 ## NOTE: Do not edit; use this to visualize your results
 df_q4 %>% 
   ggplot(aes(pi_est)) +
-  geom_histogram() +
-  scale_x_continuous(n.breaks = 10)
+  geom_histogram()
 ```
 
 *Observations*
 
 - What is a range of plausible values, based on the sampling distribution you've generated?
-  - The distribution is about the shape of a normal distribution, centered at around 3.2. The extreme outliers are around 2.6 and 3.7.
+  - The distribution is about the shape of a normal distribution centered at around 3.15, and most of the values are between 3 and 3.25.
 
 ### **q5** Bootstrap percentile confidence interval
 
@@ -281,7 +280,7 @@ Compute a bootstrap confidence interval for $\pi$ at the 95% confidence level (`
 alpha <- 0.05
 
 df_q5 <-
-  df_q4 |>
+  df_q4 %>%
   summarize(
     # TODO: Compute pi_lo and pi_up
     pi_lo = quantile(pi_est, alpha / 2),
@@ -300,22 +299,21 @@ Compute a CLT-based confidence interval for $\pi$ at the 95% confidence level (`
 *Hint 2*: You have computed the same thing (a 95% confidence interval) in both q5 and q6. If they disagree strongly, that suggests that you've done something *wrong* in one of the tasks....
 
 ```{r q6-task}
-df_q4 |>
+df_q4 %>%
   summarize(
-    pi_lo = mean(pi_est) - qnorm(1 - (1 - 0.99) / 2) * sd(pi_est) / sqrt(100),
-    pi_up = mean(pi_est) + qnorm(1 - (1 - 0.99) / 2) * sd(pi_est) / sqrt(100)
+    pi_lo = mean(pi_est) - qnorm(1 - alpha / 2) * sd(pi_est),
+    pi_up = mean(pi_est) + qnorm(1 - alpha / 2) * sd(pi_est)
   )
 ```
 
 **Observations**:
 
 - Does your intervals include the true value of $\pi$?
-  - Bootstrap CI: Yes
-  - CLT CI: No
+  - Yes, they both do
 - How closely do your bootstrap CI and CLT CI agree?
-  - The CLT CI is entirely encompassed inside the bootstrap CI.
+  - They agree quite closely.
 - Comment on the width of your CI(s). Would your estimate of $\pi$ be good enough for roughly estimating an area (e.g., to buy enough paint for an art project)? Would your estimate of $\pi$ be good enough for precisely calculating a trajectory (e.g., sending a rocket into orbit)?
-  - The bootstrap CI is much wider than the CLI CI.
+  - The confidence interval values are within a few percent of the actual value of $\pi$.
   - It would be good enough as an approximation but not very good in terms of precision.
 - What would be a *valid* way to make your CI more narrow?
   - Take more samples
