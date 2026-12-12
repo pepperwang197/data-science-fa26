@@ -278,7 +278,8 @@ df_data |>
     )
   ) +
   geom_col() +
-  facet_grid(. ~ subject_sex)
+  facet_grid(. ~ subject_sex) +
+  guides(x = guide_axis(angle = 45))
 ```
 
     ## `summarise()` has regrouped the output.
@@ -296,7 +297,7 @@ df_data |>
   group_by(subject_age, subject_sex) |>
   summarize(arrest_rate = mean(arrest_made, na.rm = TRUE)) |>
   ggplot(aes(subject_age, arrest_rate, color = subject_sex)) +
-  geom_point() +
+  geom_line() +
   scale_x_continuous(breaks = scales::pretty_breaks(n = 10))
 ```
 
@@ -308,7 +309,7 @@ df_data |>
     ##   (`?dplyr::dplyr_by`) instead.
 
     ## Warning: Removed 2 rows containing missing values or values outside the scale range
-    ## (`geom_point()`).
+    ## (`geom_line()`).
 
 ![](c12-policing-assignment_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
 
@@ -495,8 +496,10 @@ fit_q8 %>% tidy()
 
 - How does controlling for found contraband affect the `subject_race`
   terms in the model?
-  - The subject race being black now causes lower probability of arrest
-    than white.
+  - The `estimate` for the subject race being black is now lower than it
+    is for it being white. However, the std.error for this is large, so
+    this does not necessarily mean that the actual effect is lower than
+    0.
 - What does the *finding of contraband* tell us about the stop? What
   does it *not* tell us about the stop?
   - Contraband being found makes the stop much more likely to result in
