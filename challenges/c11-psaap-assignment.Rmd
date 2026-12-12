@@ -73,13 +73,15 @@ Figure 1. An example simulation, frozen at a specific point in time. An initial 
 
 ```{r q1-task}
 ## TODO: Perform your initial checks
-# df_psaap |> glimpse()
 df_psaap |> summary()
 ```
 
 **Observations**:
 
-- (Take notes here!)
+- `x` only has 4 values: 0.25, 0.5, 0.75, and 1
+- `idx` seems to just be an index
+- All of the values are numeric
+- There are many values that end in `_f`
 
 The important variables in this dataset are:
 
@@ -205,20 +207,30 @@ fit_q4 <-
 fit_q4 |> tidy()
 ```
 
+```{r}
+df_psaap |>
+  summarise(
+    across(
+      .cols = c("x", "T_f"),
+      .fns = list(sd = sd)
+    )
+  )
+```
+
 **Observations**:
 
 - Which columns are excluded in the model formula above? What categories do these belong to? Why are these important quantities to leave out of the model?
   - The output columns are excluded because they cannot practically be used in prediction. The metadata columns are excluded because they have no connection to `T_norm`.
 - Which inputs are *statistically significant*, according to the model?
-  - `x`, `L`, `W`, `U_0`, `d_p`, `l_0`
+  - `x`, `L`, `W`, `U_0`, `d_p`, `I_0`, `C_fp`
 - What is the regression coefficient for `x`? What about the regression coefficient for `T_f`?
   - For `x` it is around 1; for `T_f` it is around 0.00037.
 - What is the standard deviation of `x` in `df_psaap`? What about the standard deviation of `T_f`? 
-  - For `x` it is around 0.056; for `T_f` it is around 0.0011.
+  - For `x` it is around 0.28; for `T_f` it is around 39.
 - How do these standard deviations relate to the regression coefficients for `x` and `T_f`?
-  - `x` has higher values for both standard deviation and regression coefficient, while `T_f` has lower values for both.
+  - `x` has a higher value for regression coefficient and a lower value for standard deviation, while `T_f` has a lower value for regression coefficient and a higher value for standard deviation.
 - Note that literally *all* of the inputs above have *some* effect on the output `T_norm`; so they are all "significant" in that sense. What does this tell us about the limitations of statistical significance for interpreting regression coefficients?
-  - While they might seem to have some effect on the output, some variables' effect is so small that it is likely due to chance, not an actual phenomenon.
+  - Some regression coefficients' effect is small enough that they don't classify as statistically significant, but that does not necessarily mean they have no effect.
 
 ## Contrasting CI and PI
 
