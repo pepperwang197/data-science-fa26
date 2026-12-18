@@ -675,17 +675,13 @@ compare population with income.
 ``` r
 ## TODO: Join df_q4 and df_pop by the appropriate column
 
-
 df_data <- inner_join(
   df_q4,
-  df_pop
+  df_pop,
+  by = "Geography"
 ) |>
 select(-c("Geographic Area Name", "Margin of Error!!Total", "...5"))
-```
 
-    ## Joining with `by = join_by(Geography)`
-
-``` r
 df_data
 ```
 
@@ -756,9 +752,11 @@ df_data %>%
 **Observations**:
 
 - Document your observations here.
-  - Bigger families tend to have larger variation in household income.
-  - Nantucket has a lot of variation in all family sizes. Dukes also
-    does, but to a lesser extent.
+  - Bigger families tend to have larger variation in household income,
+    or the sample size for bigger families is smaller, since there are
+    less of them.
+  - Nantucket has large confidence intervals for all family sizes. Dukes
+    also does, but to a lesser extent.
 - Can you confidently distinguish between household incomes in Suffolk
   county? Why or why not?
   - No, because the confidence intervals of all household incomes have a
@@ -777,7 +775,7 @@ and uncertainty.
 ``` r
 df_data |>
   # filter(str_detect(geographic_area_name, "Massachusetts")) %>%
-  ggplot(aes(income_SE, population_estimate)) +
+  ggplot(aes(population_estimate, income_SE)) +
   geom_point(alpha = 0.1) +
   scale_x_log10() +
   scale_y_log10()
@@ -819,7 +817,8 @@ df_data |>
   geom_point(alpha = 0.1) +
   scale_x_log10() +
   scale_y_log10() +
-  facet_grid(category ~ .)
+  facet_grid(category ~ .) +
+  theme(strip.text.y = element_text(angle = 0))
 ```
 
     ## Warning: Removed 814 rows containing missing values or values outside the scale range
